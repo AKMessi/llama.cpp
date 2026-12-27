@@ -62,7 +62,7 @@ void main() {
                 const uint iy = i3*p.nb13 + channel_y*p.channel_stride_y + row_y;
 
                 const vec4 av4 = vec4(data_a_v4[ix / 4]);
-                const vec4 bv4 = vec4(data_b_v4[iy / 4]);
+                const vec4 bv4 = B_TO_VEC4(data_b_v4[iy / 4]);
 
                 temp += dot(av4, bv4);
 
@@ -78,7 +78,7 @@ void main() {
             const uint iy = i3*p.nb13 + channel_y*p.channel_stride_y + row_y;
 
             const vec4 av4 = vec4(data_a_v4[ix / 4]);
-            const vec4 bv4 = vec4(data_b_v4[iy / 4]);
+            const vec4 bv4 = B_TO_VEC4(data_b_v4[iy / 4]);
 
             temp += dot(av4, bv4);
 
@@ -96,7 +96,7 @@ void main() {
 
             const FLOAT_TYPE xi = FLOAT_TYPE(data_a[ix]);
 
-            temp = fma(xi, FLOAT_TYPE(data_b[iy]), temp);
+            temp = fma(xi, B_TO_FLOAT(data_b[iy]), temp);
             col_x0 += BLOCK_SIZE;
         }
     }
@@ -114,11 +114,11 @@ void main() {
 
     if (tid == 0) {
         if ((p.fusion_flags & MAT_VEC_FUSION_FLAGS_BIAS0) != 0) {
-            tmp[0] += FLOAT_TYPE(data_fuse0[idst]);
+            tmp[0] += FUSE_READ(data_fuse0[idst]);
         }
         if ((p.fusion_flags & MAT_VEC_FUSION_FLAGS_BIAS1) != 0) {
-            tmp[0] += FLOAT_TYPE(data_fuse1[idst]);
+            tmp[0] += FUSE_READ(data_fuse1[idst]);
         }
-        data_d[idst] = tmp[0];
+        data_d[idst] = FLOAT_TO_D(tmp[0]);
     }
 }
