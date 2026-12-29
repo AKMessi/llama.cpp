@@ -170,8 +170,8 @@ add_custom_command(
 
 # Compile a test shader that requires every extension used by the Vulkan shaders.
 # Shader edits trigger a rescan. The probe source changes only when the extension list changes.
-if (CMAKE_CROSSCOMPILING AND NOT CMAKE_CROSSCOMPILING_EMULATOR)
-    message(WARNING "Skipping Vulkan shaderc feature check because no cross-compiling emulator is configured")
+if ((CMAKE_CROSSCOMPILING AND NOT CMAKE_CROSSCOMPILING_EMULATOR) OR GGML_VULKAN_SHADERC_PREBUILT_DIR)
+    message(WARNING "Skipping Vulkan shaderc feature check")
 else()
     set(probe_dir "${CMAKE_CURRENT_BINARY_DIR}/shaderc-test/$<CONFIG>")
     set(probe_inputs "${CMAKE_CURRENT_BINARY_DIR}/shaderc-test-inputs.txt")

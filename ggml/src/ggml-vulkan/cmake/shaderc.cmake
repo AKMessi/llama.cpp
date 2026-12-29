@@ -1,8 +1,16 @@
 include(ExternalProject)
 
 set(GGML_VULKAN_SHADERC_SOURCE_DIR "" CACHE PATH "Use a local Shaderc checkout with its third_party dependencies")
+set(GGML_VULKAN_SHADERC_PREBUILT_DIR "" CACHE PATH "Use a prebuilt Shaderc prefix (include/shaderc + lib/libshaderc_shared.dll.a)")
 
 function(ggml_vk_add_shaderc)
+    if (GGML_VULKAN_SHADERC_PREBUILT_DIR)
+        add_library(ggml-vulkan::shaderc UNKNOWN IMPORTED)
+        set_target_properties(ggml-vulkan::shaderc PROPERTIES
+            INTERFACE_INCLUDE_DIRECTORIES "${GGML_VULKAN_SHADERC_PREBUILT_DIR}/include"
+            IMPORTED_LOCATION "${GGML_VULKAN_SHADERC_PREBUILT_DIR}/lib/libshaderc_shared.dll.a")
+        return()
+    endif()
     set(build_dir "${CMAKE_BINARY_DIR}/vk-shaderc")
 
     # The private configure needs the target toolchain even when the shader metadata generator uses the host toolchain.

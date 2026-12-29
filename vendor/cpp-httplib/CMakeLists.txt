@@ -11,6 +11,10 @@ add_library(${TARGET} STATIC httplib.cpp httplib.h)
 
 add_library(vendor::cpp-httplib ALIAS ${TARGET})
 
+if (WIN32)
+    target_compile_definitions(${TARGET} PUBLIC _WIN32_WINNT=0x0A00 WINVER=0x0A00)
+endif()
+
 # disable warnings in 3rd party code
 if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     target_compile_options(${TARGET} PRIVATE /w)
@@ -157,6 +161,10 @@ elseif (LLAMA_OPENSSL)
     else()
         message(WARNING "OpenSSL not found, HTTPS support disabled")
     endif()
+endif()
+
+if (WIN32)
+    target_compile_definitions(${TARGET} PUBLIC _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 endif()
 
 # disable warnings in 3rd party code

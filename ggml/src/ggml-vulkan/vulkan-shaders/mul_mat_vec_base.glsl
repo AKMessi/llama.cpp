@@ -133,6 +133,26 @@ bool result_in_range(const uint e) {
     return NUM_RESULTS % BLOCK_SIZE == 0 || e < NUM_RESULTS;
 }
 
+// Uniform workgroup early-exit when MUL_MAT_ID selects a skipped expert (-1),
+// avoiding full weight-matrix streaming and dequantization before zeroing output.
+#ifdef MUL_MAT_ID
+#define MMV_SKIP_EXPERT(d_offset, first_row, num_rows) \
+    if (expert_skip) { \
+        const uint _skip_tid = gl_LocalInvocationID.x; \
+        [[unroll]] for (uint _e0 = 0; _e0 < NUM_RESULTS; _e0 += BLOCK_SIZE) { \
+            const uint _e = _e0 + _skip_tid; \
+            const uint _j = _e / NUM_ROWS; \
+            const uint _n = _e % NUM_ROWS; \
+            if (result_in_range(_e) && _n < (num_rows)) { \
+                store_result(_j*p.batch_stride_d + (d_offset) + (first_row) + _n, FLOAT_TYPE(0)); \
+            } \
+        } \
+        return; \
+    }
+#else
+#define MMV_SKIP_EXPERT(d_offset, first_row, num_rows)
+#endif
+
 #ifdef USE_SUBGROUP_ADD_NO_SHMEM
 void reduce_result(inout FLOAT_TYPE temp[NUM_COLS][NUM_ROWS], const in uint32_t d_offset, const in uint32_t first_row, const in uint32_t num_rows, const in uint32_t tid) {
     [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
